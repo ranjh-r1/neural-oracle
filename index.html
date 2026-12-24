@@ -2,23 +2,24 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Neural Oracle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neural Oracle - मज़ेदार हिंदी भविष्यवाणी गेम</title>
+<meta name="description" content="कैमरा स्कैन वाला फ्री प्रैंक गेम। अपनी फ़नी भविष्यवाणी देखें और WhatsApp पर शेयर करें। सिर्फ़ मनोरंजन के लिए।">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
-:root{--c:#00f0ff;--p:#ff2bd6;--bg:#07060d}
+:root{--c:#00f0ff;--p:#ff2bd6;--bg:#07060d;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:radial-gradient(circle at top,#1b1035,var(--bg) 60%) fixed,var(--bg);color:#eaf8ff;font-family:'JetBrains Mono',monospace;min-height:100vh;overflow-x:hidden;text-align:center}
+body{background:var(--bg);color:#eaf8ff;font-family:'JetBrains Mono',monospace;text-align:center;overflow-x:hidden}
 main{max-width:460px;margin:auto;padding:18px}
 h1{font:900 28px Orbitron,sans-serif;color:var(--c);text-shadow:0 0 12px var(--c),3px 0 var(--p)}
-.cam{position:relative;aspect-ratio:3/4;max-height:60vh;width:100%;margin:14px 0;border:2px solid var(--c);border-radius:24px;overflow:hidden;box-shadow:0 0 30px #00f0ff66;background:#000}
+.cam{position:relative;height:52vh;margin:14px 0;border:2px solid var(--c);border-radius:24px;overflow:hidden;box-shadow:0 0 30px #00f0ff66;background:#000}
 video{width:100%;height:100%;object-fit:cover}
 video.mirror{transform:scaleX(-1)}
-#msg{position:absolute;inset:auto 10px 10px;background:#000b;padding:8px;border-radius:10px;font-size:13px}
-.ring{position:absolute;top:45%;left:50%;width:62%;aspect-ratio:1;translate:-50% -50%;border:3px dashed var(--p);border-radius:50%;animation:spin 8s linear infinite;pointer-events:none}
+#msg{position:absolute;left:10px;right:10px;bottom:10px;background:#000b;padding:8px;border-radius:10px;font-size:13px}
+.ring{position:absolute;top:18%;left:19%;width:62%;aspect-ratio:1;border:3px dashed var(--p);border-radius:50%;animation:spin 8s linear infinite}
 .line{position:absolute;left:0;right:0;height:4px;background:var(--c);box-shadow:0 0 25px 8px var(--c);display:none}
 .scan .line{display:block;animation:sweep 1.2s ease-in-out infinite alternate}
-.scan .ring{animation-duration:.8s;border-color:var(--c)}
+.scan .ring{animation-duration:.8s}
 @keyframes spin{to{rotate:360deg}}
 @keyframes sweep{from{top:0}to{top:99%}}
 .bar{height:10px;background:#222;border-radius:9px;overflow:hidden}
@@ -26,193 +27,286 @@ video.mirror{transform:scaleX(-1)}
 #status{min-height:24px;margin:8px 0;color:var(--c);font-size:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 button,select,input{font:inherit;color:#fff;background:#15122a;border:1px solid var(--c);border-radius:14px;padding:13px;width:100%}
-button{cursor:pointer;transition:transform .15s}
 button:active{transform:scale(.93)}
 button:disabled{opacity:.4}
 #scan{grid-column:1/-1;background:linear-gradient(90deg,#007c99,#a3128a);font:700 17px Orbitron,sans-serif}
-#result{display:none;border:2px solid var(--p);border-radius:18px;padding:18px;margin:12px 0;font-size:18px;line-height:1.7;box-shadow:0 0 25px #ff2bd666;animation:pop .5s}
-@keyframes pop{from{scale:.5;opacity:0}}
+#result{display:none;border:2px solid var(--p);border-radius:18px;padding:18px;margin:12px 0;font-size:18px;line-height:1.7}
 .fx{position:fixed;pointer-events:none;z-index:5}
-#boot{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:18px;z-index:9;animation:bye .5s 1.8s forwards}
+small{display:block;color:#aaa;margin:16px 0}
+#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#share{display:none;background:#0b7a3b;margin-bottom:8px}
+#save{grid-column:1/-1}
+.bubble{position:fixed;width:14px;height:14px;border-radius:50%;border:2px solid var(--c);background:#ff2bd655;pointer-events:none;z-index:8}
+#boot{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:16px;z-index:9;animation:bye .4s 1.5s forwards}
 #boot div{width:90px;height:90px;border-radius:50%;border:6px solid #222;border-top-color:var(--c);border-bottom-color:var(--p);animation:spin 1s linear infinite}
 @keyframes bye{to{opacity:0;visibility:hidden}}
-small{display:block;color:#aaa;margin:16px 0}
+#live{margin:8px 0;color:#7dff9b;font-size:14px}
 </style>
 </head>
 <body>
-<div id="boot"><div></div><p>सिस्टम चालू हो रहा है...</p></div>
+<div id="boot"><div></div><p>सिस्टम चालू हो रहा है…</p></div>
 <main>
-  <h1>NEURAL ORACLE</h1>
-  <div class="cam" id="cam">
-    <video id="video" autoplay playsinline muted></video>
-    <div class="ring"></div><div class="line"></div>
-    <p id="msg">📷 "कैमरा चालू करें" दबाइए</p>
-  </div>
-  <div class="bar"><i id="fill"></i></div>
-  <p id="status"></p>
-  <input id="name" placeholder="अपना नाम लिखें" maxlength="30">
-  <div class="grid">
-    <select id="mode">
-      <option value="love">💘 सोलमेट</option>
-      <option value="death">💀 मौत (मज़ाक)</option>
-      <option value="money">💰 पैसा</option>
-    </select>
-    <button id="start">📷 कैमरा चालू करें</button>
-    <button id="scan">🔍 स्कैन शुरू करें</button>
-    <button id="flip">🔄 कैमरा बदलें</button>
-    <button id="rain">🤪 इमोजी बारिश</button>
-    <button id="love">💖 हार्ट बरसाएं</button>
-    <button id="save">📸 फोटो सेव</button>
-    <button id="sound">🔊 आवाज़ चालू</button>
-    <button id="stop">⛔ कैमरा बंद</button>
-  </div>
-  <div id="result"></div>
-  <small>⚠️ सिर्फ़ मनोरंजन के लिए। यह प्रैंक है: चेहरे की कोई जाँच नहीं होती, नतीजे नाम से बनते हैं। कुछ भी अपलोड नहीं होता।</small>
+<p style="color:var(--p);font:700 14px Orbitron,sans-serif;margin-bottom:8px">Developer: Ranjh</p>
+<h1>NEURAL ORACLE</h1>
+<p id="live"></p>
+<div class="cam" id="cam"><video id="video" autoplay playsinline muted></video><img id="shot" alt="आपकी स्कैन फोटो"><div class="ring"></div><div class="line"></div><p id="msg">📷 “कैमरा चालू करें” दबाइए</p></div>
+<div class="bar"><i id="fill"></i></div>
+<p id="status"></p>
+<input id="name" placeholder="अपना नाम लिखें" maxlength="30">
+<div class="grid">
+<select id="mode"><option value="love">💘 सोलमेट</option><option value="death">💀 मौत (मज़ाक)</option><option value="money">💰 पैसा</option></select>
+<button id="start">📷 कैमरा चालू करें</button>
+<button id="scan">🔍 स्कैन शुरू करें</button>
+<button id="flip">🔄 कैमरा बदलें</button>
+<button id="rain">🤪 इमोजी बारिश</button>
+<button id="love">💖 हार्ट बरसाएं</button>
+<button id="sound">🔊 आवाज़ चालू</button>
+<button id="stop">⛔ कैमरा बंद</button>
+<button id="save">📸 फोटो सेव</button>
+</div>
+<div id="result"></div>
+<div id="daily" style="display:none;background:#2a1145;border:1px dashed var(--c);border-radius:18px;padding:14px;margin-bottom:10px;line-height:1.6"></div>
+<button id="share">🟢 WhatsApp पर शेयर करें</button>
+<small>⚠️ सिर्फ़ मनोरंजन के लिए। चेहरे की कोई जाँच नहीं होती, नतीजे नाम से बनते हैं। कुछ भी अपलोड नहीं होता।</small>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const video = $('video');
-let stream = null, facing = 'user', busy = false, soundOn = true, audio, timer;
-
+let stream = null, facing = 'user', busy = false, soundOn = true, audio, timer, card = null, shareText = '';
 const data = {
-  love: ['आपका सोलमेट आपकी प्लेट से आखिरी समोसा चुराएगा! 🥟','शादी में खाने की लाइन में प्यार मिलेगा 💘','आपका क्रश "seen" करके 3 दिन बाद "hmm" लिखेगा 😂','आपका जीवनसाथी रिमोट कभी नहीं छोड़ेगा 📺'],
-  death: ['105 साल तक जिएंगे और पड़ोसियों को परेशान करेंगे 😎','99 की उम्र में पुराने जोक पर हँसते-हँसते विदा 🤣','110 साल! आख़िरी सवाल: "Wi-Fi का पासवर्ड क्या है?" 📶','101 साल, बिरयानी के बाद की सबसे लंबी नींद 😴'],
-  money: ['करोड़पति बनेंगे... Monopoly खेल में 🎲','पुरानी जींस से ₹50 का नोट मिलेगा 🤑','सैलरी आएगी और 2 दिन में गायब 💸','आपका चाय का ठेला इतना चलेगा कि विदेश में ब्रांच खुलेगी ☕']
+ love: ['आपका सोलमेट आपकी प्लेट से आखिरी समोसा चुराएगा! 🥟','शादी में खाने की लाइन में प्यार मिलेगा 💘','आपका क्रश 3 दिन बाद “hmm” लिखेगा 😂','आपका जीवनसाथी रिमोट कभी नहीं छोड़ेगा 📺'],
+ death: ['105 साल तक जिएंगे और पड़ोसियों को परेशान करेंगे 😎','99 की उम्र में पुराने जोक पर हँसते-हँसते विदा 🤣','110 साल! आख़िरी सवाल: “Wi-Fi का पासवर्ड क्या है?” 📶','101 साल, बिरयानी के बाद की सबसे लंबी नींद 😴'],
+ money: ['करोड़पति बनेंगे… Monopoly खेल में 🎲','पुरानी जींस से ₹50 का नोट मिलेगा 🤑','सैलरी आएगी और 2 दिन में गायब 💸','आपका चाय का ठेला विदेश में ब्रांच खोलेगा ☕']
 };
+const TIPS = `आज कहीं से अचानक पैसे मिल सकते हैं 💰
+आज छोटी सी ठोकर लग सकती है, देखकर चलिए 🦶
+आज कोई पुराना दोस्त याद करेगा 📞
+आज मनपसंद खाना मिलेगा 🍛
+आज मोबाइल की बैटरी धोखा देगी 🔋
+आज कोई आपकी तारीफ़ करेगा 🌟
+आज चाय कपड़ों पर गिर सकती है ☕
+आज अच्छी खबर आने वाली है 📩
+आज आलस आप पर भारी पड़ेगा 😴
+आज कोई छोटा सा तोहफ़ा मिलेगा 🎁
+आज चप्पल टूट सकती है 🩴
+आज आपकी हँसी नहीं रुकेगी 😂
+आज कोई उधार माँगेगा 👀
+आज रुका हुआ काम बन जाएगा ✅
+आज बारिश या पानी से सामना होगा 🌧️
+आज कोई मीठा खिलाएगा 🍬
+आज आप चाबी ढूँढते रह जाएँगे 🔑
+आज नया दोस्त बन सकता है 🤝
+आज घर पर डाँट पड़ सकती है 😬
+आज आपका आइडिया सबको पसंद आएगा 💡
+आज सफ़र का मौका मिलेगा 🚌
+आज Wi-Fi नखरे दिखाएगा 📶
+आज क्रश का मैसेज आ सकता है 💌
+आज जेब में भूला हुआ नोट मिलेगा 💵
+आज अलार्म आपसे हार जाएगा ⏰
+आज कोई राज़ पता चलेगा 🤫
+आज समोसे का योग बन रहा है 🥟
+आज आपकी फोटो बहुत अच्छी आएगी 📸
+आज दरवाज़े से कोहनी टकरा सकती है 😅
+आज मेहनत का फल मिलेगा 🥭
+आज कोई आपको सरप्राइज़ देगा 🎉
+आज गलत नंबर से कॉल आ सकता है ☎️
+आज नींद बहुत प्यारी लगेगी 🛌
+आज आपका मनपसंद गाना सुनाई देगा 🎵
+आज किसी बहस में आप जीतेंगे 🏆
+आज पैसे खर्च होने के पूरे योग हैं 🛍️
+आज कोई आपकी मदद करेगा 🙌
+आज रिमोट पर आपका राज होगा 📺
+आज कुछ नया सीखने को मिलेगा 📚
+आज छींक सही समय पर आएगी 🤧
+आज मम्मी कुछ काम बताएँगी 🧹
+आज किस्मत आपके साथ है 🍀
+आज कोई पुरानी चीज़ वापस मिलेगी 🧸
+आज आप किसी का नाम भूल जाएँगे 🤔
+आज पार्टी का न्योता मिल सकता है 🥳
+आज मच्छर आपका फ़ैन बनेगा 🦟
+आज आपकी बात मान ली जाएगी 👑
+आज आइसक्रीम खाने का मौका मिलेगा 🍦
+आज भेजा हुआ मज़ाक हिट होगा 😎
+आज शाम बहुत सुकून वाली होगी 🌇
+आज कोई आपको याद करके मुस्कुराएगा 😊
+आज एक छोटी इच्छा पूरी होगी ✨`.split('\n');
+let today = '';
+const siteLink = () => location.href.split(/[?#]/)[0];
 
 function beep(freq, time = .1) {
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!soundOn || !Ctx) return;
-  audio = audio || new Ctx();
-  audio.resume();
-  const o = audio.createOscillator(), g = audio.createGain();
-  o.frequency.value = freq;
-  g.gain.setValueAtTime(.08, audio.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + time);
-  o.connect(g).connect(audio.destination);
-  o.start();
-  o.stop(audio.currentTime + time);
+ const Ctx = window.AudioContext || window.webkitAudioContext;
+ if (!soundOn || !Ctx) return;
+ audio = audio || new Ctx();
+ audio.resume();
+ const o = audio.createOscillator(), g = audio.createGain();
+ o.frequency.value = freq;
+ g.gain.setValueAtTime(.08, audio.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + time);
+ o.connect(g).connect(audio.destination);
+ o.start(); o.stop(audio.currentTime + time);
 }
-
 function stopCamera() {
-  if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = null;
-  video.srcObject = null;
+ if (stream) stream.getTracks().forEach(t => t.stop());
+ stream = null; video.srcObject = null;
 }
-
 async function startCamera() {
-  if (busy) return;
-  if (!navigator.mediaDevices?.getUserMedia) {
-    $('msg').textContent = '❌ कैमरा के लिए HTTPS लिंक Chrome/Safari में खोलें';
-    return;
-  }
-  busy = true;
+ if (busy) return;
+ busy = true; stopCamera();
+ $('msg').textContent = '⏳ परमिशन दीजिए…';
+ try {
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing } });
+  video.srcObject = stream;
+  video.classList.toggle('mirror', facing === 'user');
+  await video.play();
+  $('msg').textContent = facing === 'user' ? '🤳 फ्रंट कैमरा चालू' : '📷 बैक कैमरा चालू';
+ } catch (e) {
   stopCamera();
-  $('msg').textContent = '⏳ परमिशन दीजिए...';
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
-    video.srcObject = stream;
-    video.classList.toggle('mirror', facing === 'user');
-    await video.play();
-    $('msg').textContent = facing === 'user' ? '🤳 फ्रंट कैमरा चालू' : '📷 बैक कैमरा चालू';
-  } catch (e) {
-    stopCamera();
-    const errors = {
-      NotAllowedError: '🚫 परमिशन बंद है। ब्राउज़र सेटिंग में Camera को Allow करें',
-      NotFoundError: '❌ कोई कैमरा नहीं मिला',
-      NotReadableError: '⚠️ कैमरा किसी और ऐप में चल रहा है'
-    };
-    $('msg').textContent = errors[e.name] || '❌ कैमरा चालू नहीं हुआ, दोबारा कोशिश करें';
-  }
-  busy = false;
+  $('msg').textContent = '🚫 कैमरा नहीं खुला। लिंक Chrome/Safari में खोलें और Allow करें';
+ }
+ busy = false;
 }
-
-function particles(list, up, count = 40) {
-  for (let i = 0; i < count; i++) {
-    const s = document.createElement('span');
-    s.className = 'fx';
-    s.textContent = list[Math.floor(Math.random() * list.length)];
-    s.style.left = Math.random() * 92 + 'vw';
-    s.style.top = up ? '100vh' : '-50px';
-    s.style.fontSize = 20 + Math.random() * 30 + 'px';
-    document.body.append(s);
-    const move = s.animate([
-      { transform: 'translateY(0) rotate(0) scale(1)' },
-      { transform: `translateY(${up ? -90 : 115}vh) rotate(360deg) scale(${up ? 1.8 : 1})`, opacity: up ? 0 : 1 }
-    ], { duration: 2000 + Math.random() * 2000, delay: Math.random() * 800, fill: 'backwards' });
-    move.onfinish = () => s.remove();
-  }
+function particles(list, up) {
+ for (let i = 0; i < 40; i++) {
+  const s = document.createElement('span');
+  s.className = 'fx';
+  s.textContent = list[Math.floor(Math.random() * list.length)];
+  s.style.left = Math.random() * 90 + 'vw';
+  s.style.top = up ? '100vh' : '-50px';
+  s.style.fontSize = 20 + Math.random() * 30 + 'px';
+  document.body.append(s);
+  s.animate([{ transform: 'none' }, { transform: `translateY(${up ? -90 : 115}vh) rotate(360deg) scale(${up ? 1.8 : 1})`, opacity: up ? 0 : 1 }],
+   { duration: 2000 + Math.random() * 2000, delay: Math.random() * 800, fill: 'backwards' }).onfinish = () => s.remove();
+ }
 }
-
 function lock(on) {
-  ['start', 'scan', 'flip', 'stop', 'mode', 'name'].forEach(id => $(id).disabled = on);
-  $('cam').classList.toggle('scan', on);
+ ['start','scan','flip','stop','save','mode','name'].forEach(id => $(id).disabled = on);
+ $('cam').classList.toggle('scan', on);
 }
-
-function cancelScan() {
-  clearInterval(timer);
-  lock(false);
-  $('fill').style.width = '0';
-  $('status').textContent = '';
+function clearShot() {
+ $('daily').style.display = $('shot').style.display = $('share').style.display = $('result').style.display = 'none';
+ $('fill').style.width = '0';
+ $('status').textContent = '';
+ card = null;
 }
-
+function wrap(x, text, y, max, step) {
+ let line = '';
+ for (const w of text.split(' ')) {
+  if (line && x.measureText(line + ' ' + w).width > max) { x.fillText(line, 540, y); y += step; line = w; }
+  else line = line ? line + ' ' + w : w;
+ }
+ x.fillText(line, 540, y);
+}
+function makeCard(photo, name, answer) {
+ const c = document.createElement('canvas'), x = c.getContext('2d');
+ c.width = 1080; c.height = 1920;
+ const g = x.createLinearGradient(0, 0, 1080, 1920);
+ g.addColorStop(0, '#2b0b52'); g.addColorStop(.5, '#0d0a20'); g.addColorStop(1, '#003b4a');
+ x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+ x.textAlign = 'center';
+ const text = (t, y, size, color) => { x.fillStyle = color; x.font = `bold ${size}px sans-serif`; x.fillText(t, 540, y, 960); };
+ text('🔮 NEURAL ORACLE 🔮', 110, 64, '#00f0ff');
+ text('✨ ' + name + ' की भविष्यवाणी ✨', 200, 50, '#ffffff');
+ const s = Math.max(760 / photo.width, 820 / photo.height), w = 760 / s, h = 820 / s;
+ x.save(); x.beginPath();
+ x.roundRect ? x.roundRect(160, 250, 760, 820, 60) : x.rect(160, 250, 760, 820);
+ x.clip();
+ x.drawImage(photo, (photo.width - w) / 2, (photo.height - h) / 2, w, h, 160, 250, 760, 820);
+ x.restore();
+ x.strokeStyle = '#ff2bd6'; x.lineWidth = 10; x.stroke();
+ x.fillStyle = '#fff'; x.font = 'bold 52px sans-serif'; wrap(x, answer, 1170, 940, 72);
+ text('🎁 आज की फ्री भविष्यवाणी', 1430, 46, '#ff7ae5');
+ x.fillStyle = '#ffe66d'; x.font = 'bold 48px sans-serif'; wrap(x, today, 1510, 940, 68);
+ text('👇 आप भी अपना भविष्य देखें', 1720, 44, '#ffffff');
+ text(siteLink().replace(/^https?:\/\//, ''), 1785, 38, '#00f0ff');
+ text('सिर्फ़ मज़ाक • Developer: Ranjh', 1865, 32, '#bbbbbb');
+ return c;
+}
 function scan() {
-  const name = $('name').value.trim().toLowerCase();
-  if (!stream) return $('status').textContent = '👆 पहले कैमरा चालू करें';
-  if (!name) return $('status').textContent = '✍️ पहले अपना नाम लिखें';
-  const mode = $('mode').value;
-  let hash = 0, p = 0;
-  for (const ch of mode + name) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
-  const steps = ['👀 चेहरा ढूँढा जा रहा है...', '🧠 दिमाग़ लोड हो रहा है (कम मिला)...', '🛰️ सैटेलाइट से पूछ रहे हैं...', '🔮 भविष्य डाउनलोड हो रहा है...'];
-  lock(true);
-  $('result').style.display = 'none';
-  timer = setInterval(() => {
-    p += 4;
-    $('fill').style.width = p + '%';
-    $('status').textContent = steps[Math.min(3, Math.floor(p / 25))] + ' ' + p + '%';
-    beep(300 + p * 8, .05);
-    if (p < 100) return;
-    clearInterval(timer);
-    lock(false);
-    $('status').textContent = '✅ स्कैन पूरा!';
-    $('result').textContent = data[mode][hash % data[mode].length];
-    $('result').style.display = 'block';
-    $('result').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    beep(1200, .5);
-    navigator.vibrate?.(200);
-    particles(['✨', '🎉', '💫'], false);
-  }, 100);
+ const name = $('name').value.trim();
+ if (busy || !stream || !video.videoWidth) return $('status').textContent = '👆 पहले कैमरा चालू करें';
+ if (!name) return $('status').textContent = '✍️ पहले अपना नाम लिखें';
+ clearShot();
+ const c = document.createElement('canvas'), x = c.getContext('2d');
+ c.width = video.videoWidth; c.height = video.videoHeight;
+ if (facing === 'user') { x.translate(c.width, 0); x.scale(-1, 1); }
+ x.drawImage(video, 0, 0);
+ x.setTransform(1, 0, 0, 1, 0, 0);
+ $('shot').src = c.toDataURL('image/jpeg', .9);
+ $('shot').style.display = 'block';
+ stopCamera();
+ $('msg').textContent = '📸 फोटो ले ली, कैमरा बंद';
+ const mode = $('mode').value;
+ let hash = 0, p = 0;
+ for (const ch of mode + name.toLowerCase()) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+ const answer = data[mode][hash % data[mode].length];
+ let d = 0;
+ for (const ch of name.toLowerCase() + new Date().toDateString()) d = (d * 31 + ch.codePointAt(0)) >>> 0;
+ today = TIPS[d % TIPS.length];
+ const steps = ['👀 फोटो देखी जा रही है…','🧠 दिमाग़ लोड हो रहा है (कम मिला)…','🛰️ सैटेलाइट से पूछ रहे हैं…','🔮 भविष्य डाउनलोड हो रहा है…'];
+ lock(true);
+ timer = setInterval(() => {
+  p += 4;
+  $('fill').style.width = p + '%';
+  $('status').textContent = steps[Math.min(3, Math.floor(p / 25))] + ' ' + p + '%';
+  beep(300 + p * 8, .05);
+  if (p < 100) return;
+  clearInterval(timer); lock(false);
+  $('status').textContent = '✅ स्कैन पूरा!';
+  $('result').textContent = answer;
+  $('result').style.display = 'block';
+  $('daily').textContent = '🎁 आज की फ्री भविष्यवाणी: ' + today;
+  $('daily').style.display = 'block';
+  shareText = `🔮 ${name}: ${answer}\n🎁 ${today}\n(सिर्फ़ मज़ाक)\n👇 आप भी देखें: ${siteLink()}`;
+  const poster = makeCard(c, name, answer);
+  poster.toBlob(b => { card = new File([b], 'oracle-status.jpg', { type: 'image/jpeg' }); $('share').style.display = 'block'; }, 'image/jpeg', .9);
+  particles(['✨','🎉','💫']);
+ }, 100);
 }
-
-function savePhoto() {
-  if (!stream || !video.videoWidth) return $('status').textContent = '👆 पहले कैमरा चालू करें';
-  const c = document.createElement('canvas'), x = c.getContext('2d');
-  c.width = video.videoWidth;
-  c.height = video.videoHeight;
-  x.save();
-  if (facing === 'user') { x.translate(c.width, 0); x.scale(-1, 1); }
-  x.drawImage(video, 0, 0);
-  x.restore();
-  x.fillStyle = '#00f0ff';
-  x.font = `bold ${c.width / 16}px sans-serif`;
-  x.fillText('🔮 NEURAL ORACLE', 20, c.height - 30);
-  const a = document.createElement('a');
-  a.href = c.toDataURL('image/png');
-  a.download = 'oracle.png';
-  a.click();
+function blast(px, py) {
+ for (let i = 0; i < 14; i++) {
+  const b = document.createElement('i'), a = i / 14 * Math.PI * 2, d = 50 + Math.random() * 60;
+  b.className = 'bubble';
+  b.style.left = px - 7 + 'px'; b.style.top = py - 7 + 'px';
+  document.body.append(b);
+  b.animate([{ transform: 'scale(.4)' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(1.8)`, opacity: 0 }], { duration: 600, easing: 'ease-out' }).onfinish = () => b.remove();
+ }
 }
-
-$('start').onclick = startCamera;
-$('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCamera(); };
+document.addEventListener('click', e => {
+ const btn = e.target.closest('button');
+ if (!btn) return;
+ const r = btn.getBoundingClientRect();
+ blast(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+ beep(520 + Math.random() * 500, .12);
+}, true);
+$('share').onclick = async () => {
+ navigator.clipboard?.writeText(siteLink()).catch(() => {});
+ if (card && navigator.canShare?.({ files: [card] })) {
+  try { await navigator.share({ files: [card], text: shareText }); } catch (e) {}
+ } else window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank');
+};
+$('save').onclick = () => {
+ if (!card) return $('status').textContent = '👆 पहले स्कैन करें';
+ const a = document.createElement('a');
+ a.href = URL.createObjectURL(card); a.download = card.name; a.click();
+};
+$('start').onclick = () => { if (busy) return; clearShot(); startCamera(); };
+$('flip').onclick = () => { if (busy) return; clearShot(); facing = facing === 'user' ? 'environment' : 'user'; startCamera(); };
 $('scan').onclick = scan;
-$('rain').onclick = () => { particles(['😂', '🤪', '😎', '🥳', '👻', '🐒'], false); beep(700); };
-$('love').onclick = () => { particles(['❤️', '💖', '💘', '💕'], true); beep(900); };
-$('save').onclick = savePhoto;
+$('rain').onclick = () => particles(['😂','🤪','😎','🥳','👻','🐒']);
+$('love').onclick = () => particles(['❤️','💖','💘','💕'], true);
 $('sound').onclick = () => { soundOn = !soundOn; $('sound').textContent = soundOn ? '🔊 आवाज़ चालू' : '🔇 आवाज़ बंद'; };
 $('stop').onclick = () => { stopCamera(); $('msg').textContent = '⛔ कैमरा बंद है'; };
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && stream) { cancelScan(); stopCamera(); $('msg').textContent = '⏸️ कैमरा दोबारा चालू करें'; }
-});
+
+// मज़ाक वाले आँकड़े (असली यूज़र नहीं)
+let online = 100000 + Math.floor(Math.random() * 390000);
+function showLive() {
+ $('live').textContent = `🟢 ${online.toLocaleString('en-IN')} ऑनलाइन • 🔮 ${Math.floor(online * .35).toLocaleString('en-IN')} चेक कर रहे हैं (मज़ाक वाले आँकड़े)`;
+}
+showLive();
+setInterval(() => {
+ online = Math.min(499999, Math.max(100000, online + Math.floor(Math.random() * 2001) - 1000));
+ showLive();
+}, 3000);
 </script>
 </body>
 </html>
