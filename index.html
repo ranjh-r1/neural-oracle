@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural Oracle</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Neural Oracle</h1>
+    <button type="button" id="sound" aria-pressed="true">Sound on</button>
+  </header>
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" data-mode="soul" aria-pressed="true">Soulmate Predictor</button>
+    <button type="button" data-mode="death" aria-pressed="false">Death Predictor</button>
+  </div>
+  <div class="core" id="core" aria-hidden="true"><i></i><i></i><i></i><b id="pct">ID</b></div>
+  <form id="form">
+    <label>Your name <input id="name" maxlength="40" autocomplete="off" required></label>
+    <label>Date of birth <input id="dob" type="date" min="1900-01-01" required></label>
+    <button id="go">Start neural scan</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="result" hidden><h2 id="title"></h2><dl id="list"></dl></section>
+  <footer>For entertainment only. Results are made up from a hash of what you type. They cannot predict love, health or death. Nothing is sent or saved.</footer>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
